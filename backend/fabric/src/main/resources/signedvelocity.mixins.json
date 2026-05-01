@@ -2,12 +2,13 @@
   "required": true,
   "minVersion": "0.8",
   "package": "io.github._4drian3d.signedvelocity.fabric.mixins",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_25",
   "mixins": [
     "injector.ChatCommandPacketMixin",
     "injector.SignedChatCommandPacketMixin",
     "injector.PlayerChatMixin",
     "PlayerListMixin",
+    "PlayerListSystemMessageMixin",
     "ServerGamePacketListenerMixin"
   ],
   "injectors": {

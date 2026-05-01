@@ -25,24 +25,24 @@ public sealed interface Listener<E> extends AwaitingEventExecutor<E> permits Pla
     }
   }
 
-  default void sendAllowedData(final Player player, final ServerConnection connection, final QueueType queueType) {
-    connection.sendPluginMessage(SignedVelocity.SIGNEDVELOCITY_CHANNEL, output -> {
+  default boolean sendAllowedData(final Player player, final ServerConnection connection, final QueueType queueType) {
+    return connection.sendPluginMessage(SignedVelocity.SIGNEDVELOCITY_CHANNEL, output -> {
       output.writeUTF(player.getUniqueId().toString());
       output.writeUTF(queueType.value());
       output.writeUTF(ResultType.ALLOWED.value());
     });
   }
 
-  default void sendCancelData(final Player player, final ServerConnection connection, final QueueType queueType) {
-    connection.sendPluginMessage(SignedVelocity.SIGNEDVELOCITY_CHANNEL, output -> {
+  default boolean sendCancelData(final Player player, final ServerConnection connection, final QueueType queueType) {
+    return connection.sendPluginMessage(SignedVelocity.SIGNEDVELOCITY_CHANNEL, output -> {
       output.writeUTF(player.getUniqueId().toString());
       output.writeUTF(queueType.value());
       output.writeUTF(ResultType.CANCEL.value());
     });
   }
 
-  default void sendModifiedData(final Player player, final ServerConnection connection, final QueueType queueType, final String modifiedString) {
-    connection.sendPluginMessage(SignedVelocity.SIGNEDVELOCITY_CHANNEL, output -> {
+  default boolean sendModifiedData(final Player player, final ServerConnection connection, final QueueType queueType, final String modifiedString) {
+    return connection.sendPluginMessage(SignedVelocity.SIGNEDVELOCITY_CHANNEL, output -> {
       output.writeUTF(player.getUniqueId().toString());
       output.writeUTF(queueType.value());
       output.writeUTF(ResultType.MODIFY.value());

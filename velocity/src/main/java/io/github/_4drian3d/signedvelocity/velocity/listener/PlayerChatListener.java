@@ -43,15 +43,17 @@ final class PlayerChatListener implements Listener<@NotNull PlayerChatEvent> {
         return;
       }
 
-      //noinspection deprecation
-      event.setResult(PlayerChatEvent.ChatResult.allowed());
-
       final String finalMessage = result.getMessage().orElse(null);
 
       // Cancelled
       // | The result is to cancel the execution
       if (finalMessage == null) {
-        this.sendCancelData(player, server, QueueType.CHAT);
+        if (this.sendCancelData(player, server, QueueType.CHAT)) {
+          //noinspection deprecation
+          event.setResult(PlayerChatEvent.ChatResult.allowed());
+        } else {
+          plugin.logDebug("Chat Execution | Cancel result could not be sent to backend; keeping Velocity event denied");
+        }
         continuation.resume();
         return;
       }
@@ -60,14 +62,24 @@ final class PlayerChatListener implements Listener<@NotNull PlayerChatEvent> {
       // | If the result of the event is to modify the message,
       // | but the modified message is the same as the executed one, simply accept the execution
       if (Objects.equals(finalMessage, event.getMessage())) {
-        this.sendAllowedData(player, server, QueueType.CHAT);
+        if (this.sendAllowedData(player, server, QueueType.CHAT)) {
+          //noinspection deprecation
+          event.setResult(PlayerChatEvent.ChatResult.allowed());
+        } else {
+          plugin.logDebug("Chat Execution | Allowed result could not be sent to backend; keeping Velocity event denied");
+        }
         continuation.resume();
         return;
       }
 
       // Modified
       // | The result is to modify the command
-      this.sendModifiedData(player, server, QueueType.CHAT, finalMessage);
+      if (this.sendModifiedData(player, server, QueueType.CHAT, finalMessage)) {
+        //noinspection deprecation
+        event.setResult(PlayerChatEvent.ChatResult.allowed());
+      } else {
+        plugin.logDebug("Chat Execution | Modified result could not be sent to backend; keeping Velocity event denied");
+      }
 
       continuation.resume();
     });

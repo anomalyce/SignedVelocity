@@ -3,6 +3,7 @@ package io.github._4drian3d.signedvelocity.fabric.mixins;
 import io.github._4drian3d.signedvelocity.common.queue.SignedResult;
 import io.github._4drian3d.signedvelocity.fabric.SignedVelocity;
 import io.github._4drian3d.signedvelocity.fabric.model.SignedPlayerChatMessage;
+import io.github._4drian3d.signedvelocity.shared.PropertyHolder;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.PlayerChatMessage;
@@ -18,6 +19,11 @@ import static java.util.Objects.requireNonNull;
 
 @Mixin(value = PlayerList.class, priority = 1)
 public abstract class PlayerListMixin {
+    private static final boolean CANCEL_CHAT_ON_MISSING_RESULT = PropertyHolder.readBoolean(
+            "io.github._4drian3d.signedvelocity.cancelChatOnMissingResult",
+            true
+    );
+
     @Shadow
     public abstract void broadcastChatMessage(PlayerChatMessage playerChatMessage, ServerPlayer serverPlayer, ChatType.Bound bound);
 
@@ -37,7 +43,8 @@ public abstract class PlayerListMixin {
         }
         ((SignedPlayerChatMessage)(Object)playerChatMessage).signedVelocity$handled(true);
         final SignedResult result = SignedVelocity.CHAT_QUEUE.dataFrom(serverPlayer.getUUID())
-                .nextResult().join();
+                .nextResult(CANCEL_CHAT_ON_MISSING_RESULT ? SignedResult.cancel() : SignedResult.allowed())
+                .join();
         // Cancelled Result
         if (result.cancelled()) {
             ci.cancel();

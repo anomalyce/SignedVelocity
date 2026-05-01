@@ -1,15 +1,15 @@
 plugins {
-    id("fabric-loom")
+    id("net.fabricmc.fabric-loom")
     alias(libs.plugins.shadow)
 }
 
 val shade: Configuration by configurations.creating
+val fabricArchiveVersion = project.version.toString().removeSuffix("-SNAPSHOT") + "-anomalyce"
 
 dependencies {
     minecraft(libs.minecraft)
-    mappings(loom.officialMojangMappings())
-    modImplementation(libs.fabric.loader)
-    modImplementation(libs.fabric.api)
+    implementation(libs.fabric.loader)
+    implementation(libs.fabric.api)
 
     shadeModule(projects.signedvelocityBackendCommon)
     shadeModule(projects.signedvelocityShared)
@@ -27,19 +27,26 @@ fun DependencyHandlerScope.shadeModule(module: ProjectDependency) {
 tasks {
     shadowJar {
         configurations = listOf(shade)
+        archiveFileName.set("${rootProject.name}-Fabric-$fabricArchiveVersion.jar")
+        destinationDirectory.set(file("${rootProject.projectDir}/build"))
     }
     processResources {
         filesMatching("fabric.mod.json") {
             expand("version" to project.version)
         }
     }
-    remapJar {
-        inputFile.set(shadowJar.get().archiveFile)
-        archiveFileName.set("${rootProject.name}-Fabric-${project.version}.jar")
-        destinationDirectory.set(file("${rootProject.projectDir}/build"))
+    assemble {
+        dependsOn(shadowJar)
     }
 }
 
 java {
     withSourcesJar()
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(25))
+    }
+}
+
+tasks.withType<JavaCompile> {
+    options.release.set(25)
 }

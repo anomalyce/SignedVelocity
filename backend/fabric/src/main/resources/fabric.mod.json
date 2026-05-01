@@ -20,10 +20,10 @@
     ]
   },
   "depends": {
-    "fabricloader": ">=0.15.11",
-    "fabric": ">=0.100.0",
-    "java": ">=21",
-    "minecraft": ">=1.21"
+    "fabricloader": ">=0.18.5",
+    "fabric-api": ">=0.145.4",
+    "java": ">=25",
+    "minecraft": ">=26.1 <26.2"
   },
   "mixins": [
     "signedvelocity.mixins.json"
