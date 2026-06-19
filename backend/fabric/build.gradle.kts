@@ -4,7 +4,7 @@ plugins {
 }
 
 val shade: Configuration by configurations.creating
-val fabricArchiveVersion = project.version.toString().removeSuffix("-SNAPSHOT") + "-anomalyce"
+val fabricArchiveVersion = project.version.toString().removeSuffix("-SNAPSHOT") + "-anomalyce1"
 
 dependencies {
     minecraft(libs.minecraft)
